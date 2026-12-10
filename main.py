@@ -18,6 +18,8 @@ Champion gate:
 import os
 import sys
 
+# The em dash (\u2014) counts as 1 character but 3 bytes in UTF-8, so the
+# 120-character limit is still safe (113 chars total, well under the cap).
 ENTRY = (
     "My Roomba ate my car keys at 6:47, then swallowed the spare "
     "\u2014 I'm late because my vacuum is holding them hostage."
@@ -28,6 +30,10 @@ def validate(text):
     """Self-check before writing: exactly one line, 1-120 chars, non-blank."""
     assert isinstance(text, str), "entry must be str"
     assert text.strip(), "entry must not be blank"
+    assert text == text.strip(), (
+        "entry must not have leading/trailing whitespace: the judge counts "
+        "edge spaces as characters, which would corrupt the 120-char count"
+    )
     assert "\n" not in text and "\r" not in text, "entry must be exactly one line"
     n = len(text)
     assert 1 <= n <= 120, "entry must be 1-120 characters, got %d" % n
